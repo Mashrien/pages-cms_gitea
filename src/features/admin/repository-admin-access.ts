@@ -8,7 +8,13 @@ import { repositoryQueryOptions } from '#/client/queries/repository'
 
 export async function ensureRepositoryAdmin(
   queryClient: QueryClient,
-  params: { owner: string; repo: string; branch: string },
+  params: {
+    owner: string
+    repo: string
+    branch: string
+    repoId: string
+    repositorySource: string
+  },
   page: 'configuration' | 'collaborators' | 'cache' | 'actions',
 ) {
   const repositoryData = await queryClient.ensureQueryData(

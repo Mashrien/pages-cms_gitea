@@ -21,7 +21,11 @@ export const Route = createFileRoute(
   '/github/$owner/$repo/$branch/collaborators',
 )({
   loader: async ({ context, params }) => {
-    await ensureRepositoryAdmin(context.queryClient, params, 'collaborators')
+    await ensureRepositoryAdmin(
+      context.queryClient,
+      { ...params, ...context.repositoryIdentity },
+      'collaborators',
+    )
     if (hasRepositoryCollaborators) {
       await preloadRepositoryCollaborators(
         { ...params, ...context.repositoryIdentity },

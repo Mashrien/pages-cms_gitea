@@ -16,7 +16,11 @@ export const Route = createFileRoute('/github/$owner/$repo/$branch/actions')({
     action: typeof search.action === 'string' ? search.action : undefined,
   }),
   loader: async ({ context, params }) => {
-    await ensureRepositoryAdmin(context.queryClient, params, 'actions')
+    await ensureRepositoryAdmin(
+      context.queryClient,
+      { ...params, ...context.repositoryIdentity },
+      'actions',
+    )
   },
   pendingComponent: () => <ActionsSkeleton />,
   notFoundComponent: RepositoryNotFound,

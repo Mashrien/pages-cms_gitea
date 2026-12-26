@@ -17,7 +17,11 @@ export const Route = createFileRoute(
   '/github/$owner/$repo/$branch/configuration',
 )({
   loader: async ({ context, params }) => {
-    await ensureRepositoryAdmin(context.queryClient, params, 'configuration')
+    await ensureRepositoryAdmin(
+      context.queryClient,
+      { ...params, ...context.repositoryIdentity },
+      'configuration',
+    )
     void loadCodeEditor().catch(() => {})
     await context.queryClient.ensureQueryData(
       configurationEditorQueryOptions({

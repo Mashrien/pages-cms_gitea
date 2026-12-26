@@ -78,7 +78,14 @@ export function ConfigurationPage({
     void preloadConfigurationContribution().catch(() => {})
   }, [])
 
-  const params = { owner, repo, branch, repoId, source: provider }
+  const params = {
+    owner,
+    repo,
+    branch,
+    repoId,
+    source: provider,
+    repositorySource: provider,
+  }
   const { data: initial } = useSuspenseQuery(
     configurationEditorQueryOptions(params),
   )

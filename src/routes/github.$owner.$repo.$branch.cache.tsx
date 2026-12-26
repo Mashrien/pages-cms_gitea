@@ -15,7 +15,11 @@ import { cacheStatusQueryOptions } from '#/client/queries/repository'
 
 export const Route = createFileRoute('/github/$owner/$repo/$branch/cache')({
   loader: async ({ context, params }) => {
-    await ensureRepositoryAdmin(context.queryClient, params, 'cache')
+    await ensureRepositoryAdmin(
+      context.queryClient,
+      { ...params, ...context.repositoryIdentity },
+      'cache',
+    )
     await context.queryClient.ensureQueryData(
       cacheStatusQueryOptions({ ...params, ...context.repositoryIdentity }),
     )
