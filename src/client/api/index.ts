@@ -5,6 +5,11 @@ import {
   GITHUB_REFRESH_FAILED,
   GitHubCredentialError,
 } from '#/shared/github-auth-error'
+import {
+  GITEA_RECONNECT_REQUIRED,
+  GITEA_REFRESH_FAILED,
+  GiteaCredentialError,
+} from '#/shared/gitea-auth-error'
 
 export class ApiUnavailableError extends Error {}
 export class ApiNotFoundError extends Error {}
@@ -158,6 +163,11 @@ function apiFailure(response: Response, body: Record<string, unknown>): Error {
     (response.status === 503 && body.code === GITHUB_REFRESH_FAILED)
   )
     return new GitHubCredentialError(body.code)
+  if (
+    (response.status === 403 && body.code === GITEA_RECONNECT_REQUIRED) ||
+    (response.status === 503 && body.code === GITEA_REFRESH_FAILED)
+  )
+    return new GiteaCredentialError(body.code)
   if (response.status === 403) {
     const denial = repositoryDenial(body)
     if (denial) return denial

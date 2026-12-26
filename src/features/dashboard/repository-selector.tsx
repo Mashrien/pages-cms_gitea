@@ -1,3 +1,4 @@
+import { forgeAvatar } from '#/lib/forge-avatar'
 import { useLingui } from '@lingui/react'
 import {
   Trans as UiTrans,
@@ -52,20 +53,25 @@ function accountKey(account: RepositoryAccount) {
   const access = account.collaboratorOnly
     ? 'collaborator'
     : account.repositorySelection
-  return `${account.login.toLowerCase()}:${account.installationId}:${access}`
+  return `${account.source ?? 'github.com'}:${account.login.toLowerCase()}:${account.installationId ?? 'direct'}:${access}`
 }
 
 export function initialRepositoryAccount(
   accounts: readonly RepositoryAccount[],
   githubUsername: string | null,
   recentOwner?: string,
+  recentSource?: string,
 ): RepositoryAccount | null {
   return (
     accounts.find(
-      (account) => account.login.toLowerCase() === recentOwner?.toLowerCase(),
+      (account) =>
+        account.login.toLowerCase() === recentOwner?.toLowerCase() &&
+        (recentSource === undefined ||
+          (account.source ?? 'github.com') === recentSource),
     ) ??
     accounts.find(
       (account) =>
+        (!account.source || account.source === 'github.com') &&
         account.type === 'user' &&
         account.login.toLowerCase() === githubUsername?.toLowerCase(),
     ) ??
@@ -189,7 +195,12 @@ export function RepositorySelector({
                 alt={_t({ message: `${selectedAccount.login}'s avatar` })}
                 className="size-5 shrink-0 rounded"
                 data-icon="inline-start"
-                src={`https://github.com/${encodeURIComponent(selectedAccount.login)}.png?size=48`}
+                src={
+                  selectedAccount.source &&
+                  selectedAccount.source !== 'github.com'
+                    ? forgeAvatar
+                    : `https://github.com/${encodeURIComponent(selectedAccount.login)}.png?size=48`
+                }
               />
               <span className="max-w-32 truncate">{selectedAccount.login}</span>
               <HugeiconsIcon
@@ -215,7 +226,11 @@ export function RepositorySelector({
                 <img
                   alt={_t({ message: `${account.login}'s avatar` })}
                   className="size-5 shrink-0 rounded"
-                  src={`https://github.com/${encodeURIComponent(account.login)}.png?size=48`}
+                  src={
+                    account.source && account.source !== 'github.com'
+                      ? forgeAvatar
+                      : `https://github.com/${encodeURIComponent(account.login)}.png?size=48`
+                  }
                 />
                 <span className="truncate">{account.login}</span>
               </DropdownMenuItem>
@@ -270,20 +285,29 @@ export function RepositorySelector({
             return (
               <li
                 className="flex items-center gap-2 border-b py-2 text-sm last:border-b-0"
-                key={`${repository.owner}/${repository.repo}`}
+                key={`${repository.source ?? 'github.com'}:${repository.owner}/${repository.repo}:${repository.id ?? ''}`}
               >
                 <img
                   alt={_t({ message: `${repository.owner}'s avatar` })}
                   className="size-5 shrink-0 rounded"
                   height="20"
                   loading="lazy"
-                  src={`https://github.com/${encodeURIComponent(repository.owner)}.png?size=48`}
+                  src={
+                    repository.source && repository.source !== 'github.com'
+                      ? forgeAvatar
+                      : `https://github.com/${encodeURIComponent(repository.owner)}.png?size=48`
+                  }
                   width="20"
                 />
                 <Link
                   className="truncate font-medium hover:underline"
                   params={params}
                   to={destination}
+                  search={
+                    repository.source
+                      ? { repositorySource: repository.source }
+                      : {}
+                  }
                 >
                   {repository.repo}
                 </Link>
@@ -304,7 +328,15 @@ export function RepositorySelector({
                   </span>
                 ) : null}
                 <Button asChild className="ml-auto" size="xs" variant="outline">
-                  <Link params={params} to={destination}>
+                  <Link
+                    params={params}
+                    to={destination}
+                    search={
+                      repository.source
+                        ? { repositorySource: repository.source }
+                        : {}
+                    }
+                  >
                     <UiTrans>Open</UiTrans>
                   </Link>
                 </Button>

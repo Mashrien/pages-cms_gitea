@@ -24,6 +24,7 @@ export function parseMediaRequest(input: unknown) {
       owner: value.owner,
       repo: value.repo,
       repoId: value.repoId,
+      repositorySource: value.repositorySource ?? value.source,
     }),
     branch: value.branch,
     name: value.name,

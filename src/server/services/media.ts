@@ -36,6 +36,7 @@ export type MediaOperationInput = {
   owner: string
   repo: string
   repoId?: string
+  repositorySource?: string
   branch: string
   name: string
   path?: string
@@ -181,6 +182,7 @@ export async function readMediaDirectory(
   return services.access.execute(request, async (grant) => {
     const result = await loadMediaDirectory({
       deniedPaths: (paths) => deniedMediaPaths(services, request, paths),
+      previewBase: services.configuration?.auth.baseUrl,
       imageTemplates: services.configuration?.imageTemplates,
       database: services.cacheDatabase,
       identityDatabase: services.database,
@@ -228,6 +230,7 @@ export async function readMediaDelivery(
         reason: 'permission_denied',
       })
     const result = await loadMediaDelivery({
+      previewBase: services.configuration?.auth.baseUrl,
       imageTemplates: services.configuration?.imageTemplates,
       database: services.cacheDatabase,
       identityDatabase: services.database,

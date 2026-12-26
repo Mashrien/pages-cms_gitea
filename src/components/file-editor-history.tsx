@@ -112,7 +112,9 @@ export function FileEditorHistory({
                     <AvatarImage
                       alt={_t({ message: `${commit.authorName}'s avatar` })}
                       src={
-                        commit.authorLogin
+                        commit.authorLogin &&
+                        (!coordinates.source ||
+                          coordinates.source === 'github.com')
                           ? `https://github.com/${commit.authorLogin}.png`
                           : undefined
                       }

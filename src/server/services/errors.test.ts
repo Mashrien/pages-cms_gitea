@@ -3,6 +3,11 @@ import {
   GITHUB_REFRESH_FAILED,
   GITHUB_RECONNECT_REQUIRED,
 } from '#/shared/github-auth-error'
+import {
+  GiteaCredentialError,
+  GITEA_RECONNECT_REQUIRED,
+  GITEA_REFRESH_FAILED,
+} from '#/shared/gitea-auth-error'
 import { UserError } from '#/server/http'
 import { describe, expect, it } from 'vitest'
 import { CONTENT_CONFLICT } from '#/shared/content-conflict'
@@ -23,6 +28,8 @@ describe('classifyOperationError', () => {
     ],
     [new GitHubCredentialError(GITHUB_REFRESH_FAILED), 'unavailable'],
     [new GitHubCredentialError(GITHUB_RECONNECT_REQUIRED), 'forbidden'],
+    [new GiteaCredentialError(GITEA_REFRESH_FAILED), 'unavailable'],
+    [new GiteaCredentialError(GITEA_RECONNECT_REQUIRED), 'forbidden'],
     [new Error(CONTENT_CONFLICT), 'conflict'],
     [new RepositoryProviderError('Not Found', 404), 'not_found'],
     [new RepositoryProviderError('already exists', 422), 'conflict'],

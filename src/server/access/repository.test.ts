@@ -6,9 +6,11 @@ import { invalidateInstallationToken } from '#/server/github/installation-token-
 import { GitHubApiError } from '#/server/github/api'
 import { createAccessPolicyGateway } from '#/server/access/policy'
 import { createRepositoryAccessService } from '#/server/__tests__/credentials'
+import { createRepositoryAccessService as createProviderAccessService } from '#/server/access/repository'
 import { encryptSecret } from '#/server/auth/secret-crypto'
 
 import type { Database } from '#/server/db/client'
+import type { RepositoryApi } from '#/server/repository/provider'
 
 beforeEach(() => {
   invalidateRepositoryReads('pagescms')
@@ -758,3 +760,52 @@ vi.mock('#/server/access/repository-identity', async (original) => ({
   }),
   observeRepositoryIdentity: async () => ({ id: 1 }),
 }))
+
+it('selects the Gitea reader and API factory for a Gitea source', async () => {
+  const { database } = databaseWith({})
+  const githubReader = vi.fn(async () => null)
+  const giteaReader = vi.fn(async () => ({
+    id: 'gitea-account',
+    accessToken: 'gitea-token',
+  }))
+  const metadata = {
+    id: 10,
+    ownerId: 20,
+    owner: 'pagescms',
+    repo: 'pagescms',
+    defaultBranch: 'main',
+    private: false,
+    canPush: true,
+  }
+  const api = {
+    source: 'https://git.example.com',
+    getRepository: vi.fn(async () => metadata),
+  } as unknown as RepositoryApi
+  const factory = vi.fn(() => api)
+  const service = createProviderAccessService({
+    database,
+    cacheDatabase: database,
+    githubApp: undefined,
+    readGitHubAccount: githubReader,
+    gitea: {
+      source: 'https://git.example.com',
+      apiFactory: factory,
+      readAccount: giteaReader,
+    },
+  })
+
+  const admission = await service.resolve(
+    user,
+    'pagescms',
+    'pagescms',
+    undefined,
+    undefined,
+    'https://git.example.com',
+  )
+
+  expect(admission.api).toBe(api)
+  expect(admission.source).toBe('https://git.example.com')
+  expect(giteaReader).toHaveBeenCalledOnce()
+  expect(githubReader).not.toHaveBeenCalled()
+  expect(factory).toHaveBeenCalledWith('gitea-token')
+})

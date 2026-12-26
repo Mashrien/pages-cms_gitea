@@ -21,6 +21,25 @@ describe('SignInForm', () => {
     expect(html).not.toContain('No sign-in provider')
   })
 
+  it('offers Gitea when it is configured', () => {
+    const html = renderToStaticMarkup(
+      <TestI18n>
+        <SignInForm
+          callbackUrl="/"
+          initialEmail=""
+          methods={{
+            github: false,
+            google: false,
+            gitea: true,
+            email: false,
+          }}
+        />
+      </TestI18n>,
+    )
+    expect(html).toContain('Sign in with Gitea')
+    expect(html).not.toContain('No sign-in provider')
+  })
+
   it('keeps unconfigured Google sign-in hidden', () => {
     const html = renderToStaticMarkup(
       <TestI18n>

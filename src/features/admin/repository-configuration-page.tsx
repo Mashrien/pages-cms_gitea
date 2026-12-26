@@ -12,7 +12,9 @@ export function RepositoryConfigurationPage() {
     <ConfigurationPage
       key={`${params.owner}/${params.repo}/${params.branch}`}
       {...params}
-      showGitHubLink={workspace.canViewGitHub}
+      showGitHubLink={
+        workspace.canViewGitHub && workspace.source === 'github.com'
+      }
     />
   )
 }

@@ -43,3 +43,4 @@ src/routeTree.gen.ts
 
 # Lingui catalogs are compiled by Vite; keep PO sources only.
 src/locales/**/messages.js
+/.local-test/

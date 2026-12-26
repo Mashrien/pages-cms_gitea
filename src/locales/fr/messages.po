@@ -2078,6 +2078,10 @@ msgid "Could not read the file. Paste the YAML instead."
 msgstr "Impossible de lire le fichier. Collez le contenu YAML à la place."
 
 #: ../features/account/github-reconnect-actions.tsx
+msgid "Could not reconnect Gitea. Try again."
+msgstr "Impossible de reconnecter Gitea. Réessayez."
+
+#: ../features/account/github-reconnect-actions.tsx
 msgid "Could not reconnect GitHub. Try again."
 msgstr "Impossible de reconnecter GitHub. Réessayez."
 
@@ -3036,6 +3040,10 @@ msgstr "Le chemin Git ne peut pas contenir de caractères de contrôle"
 #: known-errors.ts
 msgid "Git path cannot escape the repository root"
 msgstr "Le chemin Git ne peut pas sortir de la racine du dépôt"
+
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Gitea connection is temporarily unavailable."
+msgstr "La connexion à Gitea est temporairement indisponible."
 
 #: ../features/admin/admin-loading.tsx
 msgid "GitHub"
@@ -4441,8 +4449,12 @@ msgid "No shared projects."
 msgstr "Aucun projet partagé."
 
 #: ../components/sign-in-form.tsx
-msgid "No sign-in provider is configured. Add GitHub or Google credentials, or an email plugin to this deployment."
-msgstr "Aucun fournisseur de connexion n’est configuré. Ajoutez des identifiants GitHub ou Google, ou un plugin d’e-mail à ce déploiement."
+#~ msgid "No sign-in provider is configured. Add GitHub or Google credentials, or an email plugin to this deployment."
+#~ msgstr "Aucun fournisseur de connexion n’est configuré. Ajoutez des identifiants GitHub ou Google, ou un plugin d’e-mail à ce déploiement."
+
+#: ../components/sign-in-form.tsx
+msgid "No sign-in provider is configured. Add GitHub, Google, or Gitea credentials, or an email plugin to this deployment."
+msgstr "Aucun fournisseur de connexion n’est configuré. Ajoutez des identifiants GitHub, Google ou Gitea, ou un plugin e-mail à ce déploiement."
 
 #: ../features/admin/allowlist-table.tsx
 msgid "No sign-in restrictions."
@@ -4779,6 +4791,10 @@ msgstr "Consultés récemment"
 #: ../features/repository/overview.tsx
 msgid "Recently visited and drafts"
 msgstr "Consultés récemment et brouillons"
+
+#: ../features/account/github-reconnect-actions.tsx
+msgid "Reconnect Gitea"
+msgstr "Reconnecter Gitea"
 
 #: ../features/account/github-reconnect-actions.tsx
 msgid "Reconnect GitHub"
@@ -5506,6 +5522,10 @@ msgstr "Connectez-vous pour continuer."
 #: ../components/sign-in-form.tsx
 msgid "Sign in to Pages CMS"
 msgstr "Se connecter à Pages CMS"
+
+#: ../components/sign-in-form.tsx
+msgid "Sign in with Gitea"
+msgstr "Se connecter avec Gitea"
 
 #: ../components/sign-in-form.tsx
 msgid "Sign in with GitHub"

@@ -1,3 +1,4 @@
+import { forgeAvatar } from '#/lib/forge-avatar'
 import { DropdownLoadingRow } from './dropdown-loading-row'
 import {
   Trans as UiTrans,
@@ -126,6 +127,10 @@ interface RepositoryShellProps {
   user: CurrentUser
 }
 
+function repositorySearch(source?: string) {
+  return source && source !== 'github.com' ? { repositorySource: source } : {}
+}
+
 export function RepositoryShell({
   children,
   owner,
@@ -155,6 +160,9 @@ export function RepositoryShell({
     },
   })
   const coordinates = useRepositoryCoordinates({ owner, repo, branch })
+  const isGitHub =
+    !coordinates.repositorySource ||
+    coordinates.repositorySource === 'github.com'
   const canManage = canViewGitHub && canPush
   const navigation = filterRepositoryNavigation(
     configuration
@@ -171,7 +179,7 @@ export function RepositoryShell({
     : []
 
   return (
-    <RepositoryGitHubLinkContext value={canViewGitHub}>
+    <RepositoryGitHubLinkContext value={canViewGitHub && isGitHub}>
       <SidebarProvider>
         <RepositorySidebar
           canManage={canManage}
@@ -185,7 +193,7 @@ export function RepositoryShell({
             configuration:
               canViewGitHub &&
               isConfigurationEditingEnabled(configuration?.object ?? {}),
-            collaborators: canViewGitHub,
+            collaborators: canViewGitHub && isGitHub,
             cache:
               Boolean(configuration) &&
               canViewGitHub &&
@@ -358,6 +366,7 @@ function RepositorySidebar({
                 <Link
                   to="/github/$owner/$repo/$branch"
                   params={{ owner, repo, branch }}
+                  search={repositorySearch(coordinates.repositorySource)}
                 >
                   <HugeiconsIcon aria-hidden="true" icon={LayoutDashboard} />
                   <span>
@@ -457,7 +466,13 @@ function RepositorySidebar({
                               `/github/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${item.page}`
                             }
                           >
-                            <Link to={item.to} params={{ owner, repo, branch }}>
+                            <Link
+                              to={item.to}
+                              params={{ owner, repo, branch }}
+                              search={repositorySearch(
+                                coordinates.repositorySource,
+                              )}
+                            >
                               <HugeiconsIcon
                                 aria-hidden="true"
                                 icon={item.icon}
@@ -506,6 +521,9 @@ function RepositorySidebar({
                                   branch,
                                   page: path,
                                 }}
+                                search={repositorySearch(
+                                  coordinates.repositorySource,
+                                )}
                               >
                                 {page.icon ? (
                                   <page.icon />
@@ -631,7 +649,12 @@ function RepositorySwitcher({
             <Avatar className="size-8 rounded-md">
               <AvatarImage
                 alt={_t({ message: `${owner}'s avatar` })}
-                src={`https://github.com/${encodeURIComponent(owner)}.png?size=64`}
+                src={
+                  coordinates.repositorySource &&
+                  coordinates.repositorySource !== 'github.com'
+                    ? forgeAvatar
+                    : `https://github.com/${encodeURIComponent(owner)}.png?size=64`
+                }
               />
               <GradientAvatarFallback
                 identity={owner}
@@ -697,6 +720,7 @@ function RepositorySwitcher({
                     <Link
                       to="/github/$owner/$repo/$branch"
                       params={{ owner, repo, branch: value }}
+                      search={repositorySearch(coordinates.repositorySource)}
                       onClick={closeSwitcher}
                     >
                       <span className="truncate">{value}</span>
@@ -726,7 +750,9 @@ function RepositorySwitcher({
                 >
                   <UiTrans>All branches…</UiTrans>
                 </DropdownMenuItem>
-                {canViewGitHub ? (
+                {canViewGitHub ||
+                (coordinates.repositorySource &&
+                  coordinates.repositorySource !== 'github.com') ? (
                   <DropdownMenuItem
                     onSelect={() => {
                       closeSwitcher()
@@ -753,12 +779,19 @@ function RepositorySwitcher({
                     <Link
                       params={project}
                       to="/github/$owner/$repo/$branch"
+                      search={repositorySearch(
+                        project.repositorySource ?? project.source,
+                      )}
                       onClick={closeSwitcher}
                     >
                       <img
                         alt={_t({ message: `${project.owner}'s avatar` })}
                         className="size-5 rounded"
-                        src={`https://github.com/${encodeURIComponent(project.owner)}.png?size=40`}
+                        src={
+                          project.source && project.source !== 'github.com'
+                            ? forgeAvatar
+                            : `https://github.com/${encodeURIComponent(project.owner)}.png?size=40`
+                        }
                       />
                       <span className="truncate">{project.repo}</span>
                     </Link>
@@ -842,6 +875,7 @@ function NavigationNode({
   pathname: string
   repo: string
 }) {
+  const coordinates = useRepositoryCoordinates({ owner, repo, branch })
   if (node.type === 'group') {
     const active = node.items.some((item) =>
       hasActiveNode(item, pathname, owner, repo, branch),
@@ -913,6 +947,7 @@ function NavigationNode({
   const content = (
     <Link
       params={{ owner, repo, branch, name: node.name }}
+      search={repositorySearch(coordinates.repositorySource)}
       to={
         node.type === 'collection'
           ? '/github/$owner/$repo/$branch/collection/$name'

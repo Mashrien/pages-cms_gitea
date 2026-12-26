@@ -1,13 +1,17 @@
-# Pages CMS
+# pages-cms_gitea
 
-An open-source CMS for GitHub. Edit Markdown, YAML, JSON and media in your browser. Saving content commits the changes to your repository.
+A self-hosted Pages CMS fork for **Gitea** and GitHub. Edit Markdown, data files and media from a browser. Each save commits directly to your repository. Dark mode is the initial preference, with Light and System available in account settings.
+
+**[Set up Gitea OAuth and try the development blog example](docs/public/self-hosting/gitea.md)**
+
+Based on [Pages CMS 3.9.0](https://github.com/hunvreus/pagescms) and adapted from [arossmann’s experimental Forgejo work](https://github.com/arossmann/pages-cms/commit/0a1b72af). This fork supplies the Gitea API, credential handling, repository wiring, push webhook and tests. It is independent of the hosted Pages CMS service.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/collection-dark.png">
   <img src=".github/images/collection-light.png" alt="Articles in Pages CMS, with thumbnails, authors and publication dates.">
 </picture>
 
-## Get started
+## Upstream Pages CMS resources
 
 [Open Pages CMS](https://app.pagescms.org), connect your repository, and add a `.pages.yml` file to define what editors can change. Follow the [quick start](docs/public/quick-start.md) for a working example.
 
@@ -31,6 +35,8 @@ The wizard offers four deployment targets:
 - [Cloudflare Workers](docs/public/self-hosting/cloudflare.md)
 - [Vercel](docs/public/self-hosting/vercel.md) (experimental)
 - [Netlify](docs/public/self-hosting/netlify.md) (experimental)
+
+For a self-hosted Gitea instance, see the [Gitea guide](docs/public/self-hosting/gitea.md).
 
 Follow the [self-hosting guide](docs/public/self-hosting/index.md) to run your instance.
 

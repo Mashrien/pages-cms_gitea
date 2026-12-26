@@ -1,6 +1,7 @@
 import { isLoopbackHostname } from '#/server/csrf'
 import { localeCookie, preferredLocale } from '#/i18n/locale'
 import { createGitHubAccountReader } from '#/server/auth/oauth-account'
+import { createGiteaOAuthPlugin } from '#/server/gitea/auth'
 import { encryptAccountTokens } from '#/server/auth/oauth-token-crypto'
 import { withOAuthTokenReads } from '#/server/auth/oauth-token-adapter'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
@@ -296,6 +297,9 @@ export function createPagesCmsAuth({
       errorURL: '/auth/error',
     },
     plugins: [
+      ...(configuration.gitea
+        ? [createGiteaOAuthPlugin(configuration.gitea)]
+        : []),
       emailOTP({
         expiresIn: 300,
         otpLength: 6,

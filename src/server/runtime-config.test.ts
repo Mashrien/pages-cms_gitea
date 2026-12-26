@@ -112,6 +112,27 @@ describe('parseRuntimeConfiguration', () => {
     })
   })
 
+  it('accepts Gitea OAuth and webhook configuration', () => {
+    const configuration = parseRuntimeConfiguration({
+      ...base,
+      GITEA_BASE_URL: 'https://git.example.com/',
+      GITEA_OAUTH_CLIENT_ID: 'gitea-client-id',
+      GITEA_OAUTH_CLIENT_SECRET: 'gitea-client-secret',
+      GITEA_WEBHOOK_SECRET: 'gitea-webhook-secret',
+    })
+    expect(configuration.gitea).toEqual({
+      baseUrl: 'https://git.example.com',
+      clientId: 'gitea-client-id',
+      clientSecret: 'gitea-client-secret',
+      webhookSecret: 'gitea-webhook-secret',
+    })
+    expect(configuration.auth.gitea).toEqual({
+      baseUrl: 'https://git.example.com',
+      clientId: 'gitea-client-id',
+      clientSecret: 'gitea-client-secret',
+    })
+  })
+
   it('accepts a remote libSQL URL and auth token', () => {
     expect(
       parseRuntimeConfiguration({
@@ -186,6 +207,8 @@ describe('parseRuntimeConfiguration', () => {
     [{ ...base, GITHUB_APP_CLIENT_ID: 'only-one' }, 'provided together'],
     [{ ...base, GOOGLE_CLIENT_ID: 'only-one' }, 'Google OAuth credentials'],
     [{ ...base, GOOGLE_CLIENT_SECRET: 'only-one' }, 'Google OAuth credentials'],
+    [{ ...base, GITEA_BASE_URL: 'not-a-url' }, 'GITEA_BASE_URL'],
+    [{ ...base, GITEA_OAUTH_CLIENT_ID: 'only-one' }, 'provided together'],
     [{ ...base, GITHUB_APP_ID: '123' }, 'must be provided together'],
     [
       {

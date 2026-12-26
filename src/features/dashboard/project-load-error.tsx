@@ -6,6 +6,10 @@ import {
   GitHubCredentialError,
   GITHUB_RECONNECT_REQUIRED,
 } from '#/shared/github-auth-error'
+import {
+  GiteaCredentialError,
+  GITEA_RECONNECT_REQUIRED,
+} from '#/shared/gitea-auth-error'
 
 export function ProjectLoadError({
   error,
@@ -22,8 +26,11 @@ export function ProjectLoadError({
 }) {
   const { i18n } = useLingui()
   const reconnect =
-    error instanceof GitHubCredentialError &&
-    error.code === GITHUB_RECONNECT_REQUIRED
+    (error instanceof GitHubCredentialError &&
+      error.code === GITHUB_RECONNECT_REQUIRED) ||
+    (error instanceof GiteaCredentialError &&
+      error.code === GITEA_RECONNECT_REQUIRED)
+  const provider = error instanceof GiteaCredentialError ? 'gitea' : 'github'
   return (
     <>
       <LoadError
@@ -36,7 +43,11 @@ export function ProjectLoadError({
         retrying={retrying}
       />
       {reconnect && (
-        <GitHubReconnectActions retry={onRetry} retrying={retrying} />
+        <GitHubReconnectActions
+          retry={onRetry}
+          retrying={retrying}
+          provider={provider}
+        />
       )}
     </>
   )

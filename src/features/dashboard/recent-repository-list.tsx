@@ -1,3 +1,4 @@
+import { forgeAvatar } from '#/lib/forge-avatar'
 import { useLingui } from '@lingui/react'
 import {
   Trans as UiTrans,
@@ -55,12 +56,21 @@ export function RecentRepositoryList({ account }: { account: string }) {
                 alt={_t({ message: `${project.owner}'s avatar` })}
                 className="size-5 shrink-0 rounded"
                 height="20"
-                src={`https://github.com/${encodeURIComponent(project.owner)}.png?size=48`}
+                src={
+                  project.source && project.source !== 'github.com'
+                    ? forgeAvatar
+                    : `https://github.com/${encodeURIComponent(project.owner)}.png?size=48`
+                }
                 width="20"
               />
               <Link
                 className="truncate font-medium hover:underline"
                 params={project}
+                search={
+                  project.source && project.source !== 'github.com'
+                    ? { repositorySource: project.source }
+                    : {}
+                }
                 to="/github/$owner/$repo/$branch"
               >
                 {project.repo}
@@ -69,7 +79,15 @@ export function RecentRepositoryList({ account }: { account: string }) {
                 {relativeTime(project.timestamp, Date.now(), dateI18n.locale)}
               </span>
               <Button asChild className="ml-auto" size="xs" variant="outline">
-                <Link params={project} to="/github/$owner/$repo/$branch">
+                <Link
+                  params={project}
+                  search={
+                    project.source && project.source !== 'github.com'
+                      ? { repositorySource: project.source }
+                      : {}
+                  }
+                  to="/github/$owner/$repo/$branch"
+                >
                   <UiTrans>Open</UiTrans>
                 </Link>
               </Button>

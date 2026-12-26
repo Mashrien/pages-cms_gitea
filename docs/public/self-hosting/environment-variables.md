@@ -27,6 +27,16 @@ Written for you by the [setup helper](/docs/self-hosting/github-app/).
 | `GITHUB_APP_WEBHOOK_SECRET`                        | Verifies webhook deliveries                                                   |
 | `CRYPTO_KEY`                                       | Encrypts stored GitHub credentials. Required with the App ID and private key. |
 
+## Gitea
+
+Optional. Set `GITEA_BASE_URL`, `GITEA_OAUTH_CLIENT_ID` and `GITEA_OAUTH_CLIENT_SECRET` together to enable Gitea sign-in and repository access. `GITEA_WEBHOOK_SECRET` enables signed Gitea webhooks when configured with the same secret on the Gitea instance. See the [Gitea guide](/docs/self-hosting/gitea/) for OAuth callback and webhook setup.
+
+| Variable                                             | Description                                                                       |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `GITEA_BASE_URL`                                     | Public HTTP(S) URL of the Gitea instance, without credentials, query or fragment. |
+| `GITEA_OAUTH_CLIENT_ID`, `GITEA_OAUTH_CLIENT_SECRET` | OAuth2 application credentials for Gitea sign-in.                                 |
+| `GITEA_WEBHOOK_SECRET`                               | Secret used to verify Gitea webhook deliveries.                                   |
+
 ## Other sign-in methods
 
 Optional. Collaborators without a GitHub account need at least one.

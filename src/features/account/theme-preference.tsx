@@ -28,9 +28,9 @@ function isTheme(value: string | null): value is Theme {
 function readTheme(): Theme {
   try {
     const value = window.localStorage.getItem('theme')
-    return isTheme(value) ? value : 'system'
+    return isTheme(value) ? value : 'dark'
   } catch {
-    return 'system'
+    return 'dark'
   }
 }
 

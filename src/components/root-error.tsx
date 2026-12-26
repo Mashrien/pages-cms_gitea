@@ -7,6 +7,7 @@ import { Link } from '@tanstack/react-router'
 import { GitHubReconnectActions } from '#/features/account/github-reconnect-actions'
 import { localizeErrorMessage } from '#/i18n/errors'
 import { GitHubCredentialError } from '#/shared/github-auth-error'
+import { GiteaCredentialError } from '#/shared/gitea-auth-error'
 import { Button } from '#/components/ui/button'
 import {
   Empty,
@@ -21,7 +22,10 @@ import type { ErrorComponentProps } from '@tanstack/react-router'
 export function RootError({ error, reset }: ErrorComponentProps) {
   const { i18n: fallbackI18n } = useLingui()
   const { retry, retrying } = useRouteRetry(reset)
-  const reconnect = error instanceof GitHubCredentialError
+  const reconnect =
+    error instanceof GitHubCredentialError ||
+    error instanceof GiteaCredentialError
+  const provider = error instanceof GiteaCredentialError ? 'gitea' : 'github'
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4 md:p-6">
@@ -60,7 +64,11 @@ export function RootError({ error, reset }: ErrorComponentProps) {
         </EmptyHeader>
         <EmptyContent>
           {reconnect ? (
-            <GitHubReconnectActions retry={retry} retrying={retrying} />
+            <GitHubReconnectActions
+              retry={retry}
+              retrying={retrying}
+              provider={provider}
+            />
           ) : (
             <div className="flex items-center gap-2">
               <Button

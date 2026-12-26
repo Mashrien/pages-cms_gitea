@@ -114,8 +114,11 @@ function RepositoryDashboardContent({
 
   useEffect(() => {
     let recentOwner: string | undefined
+    let recentSource: string | undefined
     try {
-      recentOwner = readRecentRepositories(user.id)[0]?.owner
+      const recent = readRecentRepositories(user.id).at(0)
+      recentOwner = recent?.owner
+      recentSource = recent?.source
     } catch {
       // History is optional when browser storage is unavailable.
     }
@@ -125,9 +128,16 @@ function RepositoryDashboardContent({
           (account) =>
             current !== null &&
             account.login.toLowerCase() === current.login.toLowerCase() &&
-            account.installationId === current.installationId,
+            account.installationId === current.installationId &&
+            (account.source ?? 'github.com') ===
+              (current.source ?? 'github.com'),
         ) ??
-        initialRepositoryAccount(accounts, user.githubUsername, recentOwner),
+        initialRepositoryAccount(
+          accounts,
+          user.githubUsername,
+          recentOwner,
+          recentSource,
+        ),
     )
   }, [accounts, user.githubUsername, user.id])
   const email = user.email

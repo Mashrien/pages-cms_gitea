@@ -1,3 +1,4 @@
+import { mediaAssetUrl } from '#/lib/media-assets'
 import { templateDelivery } from './image-templates'
 import type { ImageTemplates } from './image-templates'
 import { configurationStoreFor } from '#/server/cache/configuration-access'
@@ -66,6 +67,7 @@ import type {
 } from './provider'
 
 type MediaInput = {
+  previewBase?: string
   database: Database
   identityDatabase?: Database
   repositoryAccess: RepositoryAccessService
@@ -73,6 +75,7 @@ type MediaInput = {
   owner: string
   repo: string
   repoId?: string
+  repositorySource?: string
   branch: string
   name: string
   mediaProviderResolver?: MediaProviderResolver
@@ -154,6 +157,7 @@ async function context(input: MediaInput) {
     input.repo,
     input.branch,
     input.repoId,
+    ...(input.repositorySource ? [input.repositorySource] : []),
   )
   const configuration = await configurationStoreFor(
     input.repositoryAccess,
@@ -217,7 +221,19 @@ async function context(input: MediaInput) {
     database: input.database,
     repositoryId: configuration.repositoryId,
   })
+  const previewBase = input.previewBase
+  const previewUrl =
+    previewBase && repositorySource(api) !== 'github.com'
+      ? (path: string) => {
+          const url = new URL(mediaAssetUrl({ ...input, path }), previewBase)
+          url.searchParams.set('repositorySource', repositorySource(api))
+          if (identity?.externalId)
+            url.searchParams.set('repoId', String(identity.externalId))
+          return url.href
+        }
+      : undefined
   const githubStorage = createGitHubMediaStorage({
+    previewUrl,
     api,
     owner: input.owner,
     repo: input.repo,

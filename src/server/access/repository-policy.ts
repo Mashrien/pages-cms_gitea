@@ -9,16 +9,23 @@ import type { RepositoryUser } from '#/server/repository/repositories'
 export async function requireRepositoryManager(
   repositoryAccess: RepositoryAccessService,
   user: RepositoryUser,
-  repository: { owner: string; repo: string; branch: string; repoId?: string },
+  repository: {
+    owner: string
+    repo: string
+    branch: string
+    repoId?: string
+    repositorySource?: string
+  },
 ) {
   const admission = await repositoryAccess.resolve(
     user,
     repository.owner,
     repository.repo,
     repository.branch,
-    ...('repoId' in repository && typeof repository.repoId === 'string'
+    ...(repository.repositorySource || typeof repository.repoId === 'string'
       ? [repository.repoId]
       : []),
+    ...(repository.repositorySource ? [repository.repositorySource] : []),
   )
   if (admission.tokenSource !== 'user') {
     throw new AccessDeniedError(
@@ -45,6 +52,7 @@ export async function resolveRepositoryPrincipal(
     repo: string
     branch?: string
     repoId?: string
+    repositorySource?: string
   },
 ): Promise<AccessPrincipal> {
   const admission = await repositoryAccess.resolve(
@@ -52,9 +60,10 @@ export async function resolveRepositoryPrincipal(
     repository.owner,
     repository.repo,
     repository.branch,
-    ...('repoId' in repository && typeof repository.repoId === 'string'
+    ...(repository.repositorySource || typeof repository.repoId === 'string'
       ? [repository.repoId]
       : []),
+    ...(repository.repositorySource ? [repository.repositorySource] : []),
   )
   return repositoryAdmissionPrincipal(user, admission)
 }

@@ -7,6 +7,8 @@ type Input = {
   owner: string
   repo: string
   repoId?: string
+  source?: string
+  repositorySource?: string
   branch: string
   name: string
   path?: string
@@ -21,6 +23,8 @@ export async function readMedia(input: Input): ReturnType<typeof getMedia> {
     variant: readMediaView() === 'list' ? 'thumbnail' : 'card',
   })
   if (input.repoId) params.set('repoId', input.repoId)
+  const repositorySource = input.repositorySource ?? input.source
+  if (repositorySource) params.set('repositorySource', repositorySource)
   if (input.path) params.set('path', input.path)
   return readApi(`/api/media?${params}`)
 }

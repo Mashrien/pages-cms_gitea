@@ -412,6 +412,7 @@ export function mediaUrlExpiry(url: string, now: Date) {
 }
 
 export function createGitHubMediaStorage({
+  previewUrl,
   api,
   owner,
   repo,
@@ -423,6 +424,7 @@ export function createGitHubMediaStorage({
   clock = systemClock,
 }: {
   api: RepositoryApi
+  previewUrl?: (path: string) => string
   onMutation?: (
     result: { commitSha: string; parentCommitSha?: string },
     changes: {
@@ -470,8 +472,13 @@ export function createGitHubMediaStorage({
     async list(directory, options) {
       const entries = await list(directory, options?.forceRefresh)
       const downloadUrls = entries.flatMap((entry) =>
-        entry.type === 'file' && entry.downloadUrl
-          ? [{ path: entry.path, url: entry.downloadUrl }]
+        entry.type === 'file' && (previewUrl || entry.downloadUrl)
+          ? [
+              {
+                path: entry.path,
+                url: previewUrl?.(entry.path) ?? entry.downloadUrl!,
+              },
+            ]
           : [],
       )
       return {
@@ -508,6 +515,8 @@ export function createGitHubMediaStorage({
           .filter((entry) => entry.type === 'file' && requested.has(entry.path))
           .map((entry) => ({ ...entry })),
       )
+      if (previewUrl)
+        for (const entry of entries) entry.downloadUrl = previewUrl(entry.path)
       const missing = entries.filter(
         (entry) =>
           entry.type === 'file' &&
@@ -516,6 +525,7 @@ export function createGitHubMediaStorage({
       )
       if (missing.length) {
         const usePublicUrl =
+          (!api.source || api.source === 'github.com') &&
           !options?.forceRefresh &&
           !(repositoryPrivate ?? (await api.getRepository(owner, repo)).private)
         const revision =

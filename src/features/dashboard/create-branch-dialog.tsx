@@ -38,6 +38,7 @@ export function CreateBranchDialog({
   repo,
   branch,
   repoId,
+  repositorySource,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -45,10 +46,17 @@ export function CreateBranchDialog({
   repo: string
   branch: string
   repoId?: string
+  repositorySource?: string
 }) {
   const { t: _t } = useUiMessages()
 
-  const params = { owner, repo, branch, repoId }
+  const params = {
+    owner,
+    repo,
+    branch,
+    repoId,
+    ...(repositorySource ? { repositorySource } : {}),
+  }
   const [name, setName] = useState('')
   const mounted = useRef(false)
   useEffect(() => {

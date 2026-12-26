@@ -10,6 +10,10 @@ import {
   GitHubCredentialError,
 } from '#/shared/github-auth-error'
 import {
+  GITEA_RECONNECT_REQUIRED,
+  GiteaCredentialError,
+} from '#/shared/gitea-auth-error'
+import {
   MediaNotFoundError,
   MediaUploadConflict,
   MEDIA_COPY_CONFLICT,
@@ -123,11 +127,18 @@ api.onError((error, context) => {
       { code: 'operation_error', message: error.message },
       { status: 409 },
     )
-  if (error instanceof GitHubCredentialError)
+  if (
+    error instanceof GitHubCredentialError ||
+    error instanceof GiteaCredentialError
+  ) {
+    const reconnect =
+      error.code === GITHUB_RECONNECT_REQUIRED ||
+      error.code === GITEA_RECONNECT_REQUIRED
     return Response.json(
       { code: error.code },
-      { status: error.code === GITHUB_RECONNECT_REQUIRED ? 403 : 503 },
+      { status: reconnect ? 403 : 503 },
     )
+  }
   if (error instanceof AccessDeniedError)
     return Response.json(
       {

@@ -35,6 +35,13 @@ function positiveIntegerSetting(
   return value
 }
 
+export type GiteaRuntimeConfiguration = Readonly<{
+  baseUrl: string
+  clientId: string
+  clientSecret: string
+  webhookSecret?: string
+}>
+
 export type AuthRuntimeConfiguration = Readonly<{
   baseUrl: string
   secret: string
@@ -46,6 +53,11 @@ export type AuthRuntimeConfiguration = Readonly<{
     clientSecret: string
   }>
   google?: Readonly<{
+    clientId: string
+    clientSecret: string
+  }>
+  gitea?: Readonly<{
+    baseUrl: string
     clientId: string
     clientSecret: string
   }>
@@ -63,6 +75,7 @@ export type RuntimeConfiguration = Readonly<{
   requireAccessPolicy: boolean
   githubWebhookSecret?: string
   githubAppName?: string
+  gitea?: GiteaRuntimeConfiguration
   githubApp?: Readonly<{
     appId: string
     privateKey: string
@@ -148,6 +161,26 @@ function parseBaseUrl(value: unknown) {
   return url.toString().replace(/\/$/, '')
 }
 
+function parseGiteaBaseUrl(value: unknown) {
+  const raw = optionalString(value)
+  if (!raw) return undefined
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    throw new Error('GITEA_BASE_URL must be a valid HTTP URL')
+  }
+  if (
+    (url.protocol !== 'http:' && url.protocol !== 'https:') ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  )
+    throw new Error('GITEA_BASE_URL must be a clean HTTP URL')
+  return url.toString().replace(/\/+$/, '')
+}
+
 function parseCryptoKey(value: string) {
   try {
     const bytes = Uint8Array.from(atob(value), (character) =>
@@ -193,6 +226,23 @@ export function parseRuntimeConfiguration(
   if (Boolean(googleClientId) !== Boolean(googleClientSecret)) {
     throw new Error('Google OAuth credentials must be provided together')
   }
+  const giteaBaseUrl = parseGiteaBaseUrl(environment.GITEA_BASE_URL)
+  const giteaClientId = optionalString(environment.GITEA_OAUTH_CLIENT_ID)
+  const giteaClientSecret = optionalString(
+    environment.GITEA_OAUTH_CLIENT_SECRET,
+  )
+  const giteaWebhookSecret = optionalString(environment.GITEA_WEBHOOK_SECRET)
+  if (
+    (giteaBaseUrl ||
+      giteaClientId ||
+      giteaClientSecret ||
+      giteaWebhookSecret) &&
+    (!giteaBaseUrl || !giteaClientId || !giteaClientSecret)
+  ) {
+    throw new Error(
+      'GITEA_BASE_URL, GITEA_OAUTH_CLIENT_ID, and GITEA_OAUTH_CLIENT_SECRET must be provided together',
+    )
+  }
 
   const policyRequired = optionalString(
     environment.PAGESCMS_REQUIRE_ACCESS_POLICY,
@@ -232,6 +282,15 @@ export function parseRuntimeConfiguration(
     throw new Error(
       `PAGESCMS_DEFAULT_LANGUAGE must be one of: ${locales.join(', ')}`,
     )
+  const gitea =
+    giteaBaseUrl && giteaClientId && giteaClientSecret
+      ? {
+          baseUrl: giteaBaseUrl,
+          clientId: giteaClientId,
+          clientSecret: giteaClientSecret,
+          ...(giteaWebhookSecret ? { webhookSecret: giteaWebhookSecret } : {}),
+        }
+      : undefined
   return {
     adminEmails: (optionalString(environment.ADMIN_EMAILS) ?? '')
       .split(',')
@@ -278,11 +337,21 @@ export function parseRuntimeConfiguration(
             },
           }
         : {}),
+      ...(gitea
+        ? {
+            gitea: {
+              baseUrl: gitea.baseUrl,
+              clientId: gitea.clientId,
+              clientSecret: gitea.clientSecret,
+            },
+          }
+        : {}),
     },
     ...databases,
     requireAccessPolicy,
     ...(githubWebhookSecret ? { githubWebhookSecret } : {}),
     ...(githubAppName ? { githubAppName } : {}),
+    ...(gitea ? { gitea } : {}),
     ...(appId && privateKey && cryptoKey
       ? {
           githubApp: {

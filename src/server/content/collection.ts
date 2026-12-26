@@ -82,6 +82,7 @@ export async function loadCollection({
   repo,
   branch,
   repoId,
+  repositorySource,
   name,
   path,
   locale,
@@ -94,6 +95,7 @@ export async function loadCollection({
   repo: string
   branch: string
   repoId?: string
+  repositorySource?: string
   name: string
   path?: string
   locale?: string
@@ -103,7 +105,14 @@ export async function loadCollection({
     api,
     repository,
     identity: admittedIdentity,
-  } = await repositoryAccess.resolve(user, owner, repo, branch, repoId)
+  } = await repositoryAccess.resolve(
+    user,
+    owner,
+    repo,
+    branch,
+    repoId,
+    ...(repositorySource ? [repositorySource] : []),
+  )
   const configuration = await configurationStoreFor(
     repositoryAccess,
     database,
