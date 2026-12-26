@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import { forgeAvatar } from '#/lib/forge-avatar'
 import { useLingui } from '@lingui/react'
 import {
@@ -239,7 +240,7 @@ export function RepositorySelector({
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <a href="/api/github-app/install">
+                  <a href={appPath('/api/github-app/install')}>
                     <UiTrans>Manage accounts</UiTrans>
                   </a>
                 </DropdownMenuItem>
@@ -380,7 +381,7 @@ export function RepositorySelector({
           ) : canManageAccount ? (
             <EmptyContent>
               <Button asChild size="sm">
-                <a href="/api/github-app/install">
+                <a href={appPath('/api/github-app/install')}>
                   <UiTrans>Manage repository access</UiTrans>
                 </a>
               </Button>

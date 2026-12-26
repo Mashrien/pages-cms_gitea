@@ -1,3 +1,5 @@
+import { mountPath } from '#/lib/app-path'
+
 const contentTypes: Record<string, string> = {
   avif: 'image/avif',
   gif: 'image/gif',
@@ -25,7 +27,7 @@ export function mediaAssetUrl({
   name: string
   path: string
 }) {
-  return `/api/media-preview/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${encodeURIComponent(name)}/${encodePath(path)}`
+  return `${mountPath}/api/media-preview/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}/${encodeURIComponent(name)}/${encodePath(path)}`
 }
 
 export function mediaContentType(path: string) {

@@ -1,3 +1,4 @@
+import { mountPath } from '#/lib/app-path'
 import {
   QueryClientProvider,
   QueryErrorResetBoundary,
@@ -24,6 +25,7 @@ export function getRouter() {
   bindBrowserI18n(context.i18n)
 
   const router = createTanStackRouter({
+    basepath: mountPath || '/',
     routeTree,
     context,
     Wrap: ({ children }) => (

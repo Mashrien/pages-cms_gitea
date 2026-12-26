@@ -1,3 +1,4 @@
+import { appPath, mountPath } from '#/lib/app-path'
 import { isLoopbackHostname } from '#/server/csrf'
 import { localeCookie, preferredLocale } from '#/i18n/locale'
 import { createGitHubAccountReader } from '#/server/auth/oauth-account'
@@ -96,7 +97,8 @@ export function createPagesCmsAuth({
     },
   })
   const auth = betterAuth({
-    baseURL: authBaseUrl(configuration.baseUrl),
+    baseURL: authBaseUrl(new URL(configuration.baseUrl).origin),
+    basePath: appPath('/api/auth'),
     secret: configuration.secret,
     session: {
       cookieCache: {
@@ -106,6 +108,9 @@ export function createPagesCmsAuth({
     },
     rateLimit: { enabled: true, storage: 'database' },
     advanced: {
+      ...(mountPath
+        ? { defaultCookieAttributes: { path: mountPath + '/' } }
+        : {}),
       // Match the ten-minute OAuth verification record.
       cookies: { state: { attributes: { maxAge: 600 } } },
       database: { validateSchema: false },
@@ -294,7 +299,7 @@ export function createPagesCmsAuth({
       },
     },
     onAPIError: {
-      errorURL: '/auth/error',
+      errorURL: appPath('/auth/error'),
     },
     plugins: [
       ...(configuration.gitea

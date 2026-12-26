@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import { watchAccountNotifications } from '#/features/pending-writes/account-operation'
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -89,7 +90,7 @@ export function LocalAccountData() {
         ) {
           await client.cancelQueries()
           client.clear()
-          window.location.assign('/sign-in')
+          window.location.assign(appPath('/sign-in'))
         }
       } catch {
         // Offline/blocked browser storage is retried on focus, without erasing

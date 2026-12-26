@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import {
   useLingui as useUiMessages,
   Trans as UiTrans,
@@ -124,8 +125,8 @@ export function SignInForm({
     try {
       const result = await signIn.social({
         provider,
-        callbackURL: callbackUrl,
-        errorCallbackURL: '/auth/error',
+        callbackURL: appPath(callbackUrl),
+        errorCallbackURL: appPath('/auth/error'),
         disableRedirect: true,
       })
       if (result.error) throw result.error
@@ -216,7 +217,7 @@ export function SignInForm({
         return
       }
       if (result.error) throw result.error
-      window.location.assign(callbackUrl)
+      window.location.assign(appPath(callbackUrl))
       redirecting = true
     } catch (cause) {
       const code = errorCode(cause)
@@ -234,7 +235,7 @@ export function SignInForm({
         (interrupted || code === 'INVALID_OTP') &&
         (await hasMatchingSession(email))
       ) {
-        window.location.assign(callbackUrl)
+        window.location.assign(appPath(callbackUrl))
         redirecting = true
         return
       }

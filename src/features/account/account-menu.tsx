@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -42,7 +43,7 @@ export function AccountMenu({
   async function signOut() {
     setSigningOut(true)
     try {
-      const response = await fetch('/api/auth/sign-out', {
+      const response = await fetch(appPath('/api/auth/sign-out'), {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -52,7 +53,7 @@ export function AccountMenu({
       if (!response.ok) throw new Error('Could not sign out. Try again.')
       await queryClient.cancelQueries()
       queryClient.clear()
-      window.location.assign('/sign-in')
+      window.location.assign(appPath('/sign-in'))
     } catch (error) {
       const { notifyError } = await import('#/lib/notifications')
       notifyError(error, t`Could not sign out. Try again.`, {

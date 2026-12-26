@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
@@ -41,10 +42,12 @@ export function GitHubReconnectActions({
       if (action === 'reconnect') {
         const result = await authClient.linkSocial({
           provider,
-          callbackURL: template ? `/?template=${template}` : '/',
-          errorCallbackURL: template
-            ? `/?${provider}Reconnect=true&template=${template}`
-            : `/?${provider}Reconnect=true`,
+          callbackURL: appPath(template ? `/?template=${template}` : '/'),
+          errorCallbackURL: appPath(
+            template
+              ? `/?${provider}Reconnect=true&template=${template}`
+              : `/?${provider}Reconnect=true`,
+          ),
           disableRedirect: true,
         })
         if (result.error || !result.data.url)
@@ -55,7 +58,7 @@ export function GitHubReconnectActions({
         if (result.error) throw result.error
         await queryClient.cancelQueries()
         queryClient.clear()
-        window.location.assign('/sign-in')
+        window.location.assign(appPath('/sign-in'))
       }
     } catch {
       const { notifyError } = await import('#/lib/notifications')

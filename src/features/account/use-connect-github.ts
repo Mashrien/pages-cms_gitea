@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import { useState } from 'react'
 import { useLingui } from '@lingui/react/macro'
 import { notifyError } from '#/lib/notifications'
@@ -10,11 +11,11 @@ export function useConnectGithub(userId: string, callbackURL: string) {
     setConnecting(true)
     try {
       const { authClient } = await import('#/client/api/auth')
-      const failure = new URL(callbackURL, window.location.origin)
+      const failure = new URL(appPath(callbackURL), window.location.origin)
       failure.searchParams.set('githubConnect', 'true')
       const result = await authClient.linkSocial({
         provider: 'github',
-        callbackURL,
+        callbackURL: appPath(callbackURL),
         errorCallbackURL: failure.pathname + failure.search + failure.hash,
         disableRedirect: true,
       })

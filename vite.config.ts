@@ -56,6 +56,9 @@ const config = defineConfig(({ command, mode, isSsrBuild }) => {
   if (cloudflareBuild && command === 'build')
     process.umask(process.umask() | 0o077)
   const env = loadEnv(mode, process.cwd(), 'VITE_')
+  const base = env.VITE_CMS_BASE_PATH || '/'
+  if (!/^\/(?:[a-zA-Z0-9_-]+\/)*$/.test(base))
+    throw new Error('VITE_CMS_BASE_PATH must be a path such as /cmseditor/')
   const tanStackDevtoolsDisabled = env.VITE_DISABLE_TANSTACK_DEVTOOLS === 'true'
   const deploymentEntries = resolveDeploymentEntries(
     {
@@ -79,6 +82,7 @@ const config = defineConfig(({ command, mode, isSsrBuild }) => {
           },
         }
       : {}),
+    base,
     publicDir: isSsrBuild ? false : undefined,
     build: {
       manifest: true,

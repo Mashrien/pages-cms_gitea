@@ -1,3 +1,5 @@
+import { mountPath } from '#/lib/app-path'
+
 function defineTemplate(
   framework: string,
   name: string,
@@ -10,7 +12,7 @@ function defineTemplate(
     kind,
     name,
     repository: `pagescms/${id}-template`,
-    logo: `/images/templates/${framework}.${framework === 'vuepress' ? 'png' : 'svg'}`,
+    logo: `${mountPath}/images/templates/${framework}.${framework === 'vuepress' ? 'png' : 'svg'}`,
   }
 }
 

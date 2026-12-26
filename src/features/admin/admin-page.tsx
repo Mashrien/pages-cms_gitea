@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import { useLingui } from '@lingui/react'
 import {
   Trans as UiTrans,
@@ -159,7 +160,7 @@ export function AdminPage() {
     try {
       const result = await runAdminAction(value)
       if (result.signedOut) {
-        window.location.assign('/sign-in')
+        window.location.assign(appPath('/sign-in'))
         return
       }
       const { toast } = await import('#/lib/notifications')

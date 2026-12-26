@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -284,7 +285,7 @@ function AccountSettings({
             {data.githubAppInstallAvailable ? (
               <Button asChild variant="outline">
                 <a
-                  href="/api/github-app/install"
+                  href={appPath('/api/github-app/install')}
                   target="_blank"
                   rel="noreferrer"
                 >

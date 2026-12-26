@@ -1,3 +1,4 @@
+import { internalPath, mountPath } from '#/lib/app-path'
 import {
   createRequestServicesAccessorForRequest,
   getPluginHandlers,
@@ -9,7 +10,7 @@ import { getRequestId, logServerEvent, withRequestId } from './http'
 
 export default {
   handlesRequest(request: Request) {
-    const path = new URL(request.url).pathname
+    const path = internalPath(new URL(request.url).pathname)
     return (
       path.startsWith('/api/') ||
       Boolean(matchPluginHandler(getPluginHandlers(), path))
@@ -19,8 +20,15 @@ export default {
     request: Request,
     waitUntil?: (promise: Promise<unknown>) => void,
   ) {
-    const path = new URL(request.url).pathname
+    const path = internalPath(new URL(request.url).pathname)
 
+    if (mountPath) {
+      const url = new URL(request.url)
+      if (!url.pathname.startsWith(mountPath + '/'))
+        return new Response(null, { status: 404 })
+      url.pathname = path
+      request = new Request(url, request)
+    }
     const requestId = getRequestId(request)
     const startedAt = Date.now()
     const responseHeaders = new Headers()

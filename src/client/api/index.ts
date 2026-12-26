@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import { MediaUploadConflict } from '#/shared/media-error'
 import { CONTENT_CONFLICT } from '#/shared/content-conflict'
 import {
@@ -53,7 +54,7 @@ export async function readApi<T>(url: string, init?: RequestInit): Promise<T> {
     requestInit = { ...init, headers }
   }
   // Only a rejection from fetch itself has no HTTP response to classify.
-  const response = await fetch(url, {
+  const response = await fetch(appPath(url), {
     cache: 'no-store',
     ...requestInit,
   }).catch((error: unknown) => {

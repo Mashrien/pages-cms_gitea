@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import { useEffect } from 'react'
 import { msg } from '@lingui/core/macro'
 import { translateMessage } from '#/i18n/message'
@@ -62,10 +63,12 @@ function Dashboard() {
   useEffect(() => {
     if (sessionExpired)
       window.location.replace(
-        getSignInUrl(
-          window.location.pathname +
-            window.location.search +
-            window.location.hash,
+        appPath(
+          getSignInUrl(
+            window.location.pathname +
+              window.location.search +
+              window.location.hash,
+          ),
         ),
       )
     else if (accountChanged) window.location.reload()

@@ -1,3 +1,4 @@
+import { appPath, mountPath } from '#/lib/app-path'
 import { withGitHubCallback } from '#/server/auth/github-callback'
 import { readLimitedBody } from '#/server/request-body'
 import { Hono } from 'hono/quick'
@@ -26,7 +27,11 @@ router.on(
   '/api/auth/*',
   async (context) => {
     const services = context.env.getServices()
-    const request = context.req.raw
+    const url = new URL(context.req.raw.url)
+    url.pathname = appPath(url.pathname)
+    const request = mountPath
+      ? new Request(url, context.req.raw)
+      : context.req.raw
     if (
       request.method === 'GET' &&
       context.req.path === '/api/auth/callback/github'

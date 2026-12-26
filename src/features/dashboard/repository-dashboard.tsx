@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -210,8 +211,10 @@ function RepositoryDashboardContent({
                 <a
                   href={
                     template
-                      ? `/api/github-app/install?template=${template.id}`
-                      : '/api/github-app/install'
+                      ? appPath(
+                          `/api/github-app/install?template=${template.id}`,
+                        )
+                      : appPath('/api/github-app/install')
                   }
                 >
                   <UiTrans>Install GitHub App</UiTrans>

@@ -74,9 +74,18 @@ content:
 
 ## Deployment and cache refresh
 
-Use HTTPS and an editor origin such as `https://editor.example.org`. Set BETTER_AUTH_URL to that origin and register its `/api/auth/callback/gitea` callback. The app assumes root-relative routes. To provide a `/cmseditor/` shortcut on the blog, redirect that path to the editor origin. The development server is for local testing. Build this checkout with `pnpm build`. The upstream npm package and hosted site do not include this fork.
+Use HTTPS. The default mount point is the site root. To serve the editor directly at `/cmseditor/`, configure both the Vite build and the Node runtime.
 
-Optionally set GITEA_WEBHOOK_SECRET to a separate random secret and configure a Gitea push webhook with the same secret at `https://editor.example.org/api/webhook/gitea` (POST, JSON). A verified push invalidates cached branch content. Configure publication separately, for example with a Hugo build on pushes to main.
+```dotenv
+VITE_CMS_BASE_PATH=/cmseditor/
+BETTER_AUTH_URL=https://example.org/cmseditor
+```
+
+Register `https://example.org/cmseditor/api/auth/callback/gitea` as the OAuth callback. Run `pnpm build` after changing the mount path. Serve the contents of `dist/client` at that prefix with a fallback to `/cmseditor/index.html` for client navigation. Forward `/cmseditor/api/` to the Node handler in `dist/server/server.js`, preserving the original path, host and HTTPS scheme. Do not strip the prefix. Only use the development server for local testing.
+
+The upstream npm package and hosted site do not include this fork. On a shared origin, serve only trusted static content alongside the CMS.
+
+Optionally set GITEA_WEBHOOK_SECRET to a separate random secret and configure a Gitea push webhook with the same secret at `https://example.org/cmseditor/api/webhook/gitea` (POST, JSON). A verified push invalidates cached branch content. Configure publication separately, for example with a Hugo build on pushes to main.
 
 ## Scope
 

@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -40,7 +41,7 @@ export function AboutDialog() {
     }
     window.addEventListener('keydown', closeOnEscape, true)
     const controller = new AbortController()
-    void fetch('/api/app/version', { signal: controller.signal })
+    void fetch(appPath('/api/app/version'), { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) return null
         return response.json()

@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import {
   Trans as UiTrans,
   useLingui as useUiMessages,
@@ -59,7 +60,7 @@ export function DeleteAccount({
     await client.cancelQueries()
     if (otherAccount()) return
     client.clear()
-    window.location.assign(destination)
+    window.location.assign(appPath(destination))
   }
 
   async function remove() {
@@ -84,7 +85,7 @@ export function DeleteAccount({
             await client.cancelQueries()
             if (!otherAccount()) {
               client.clear()
-              window.location.assign('/sign-in?deleted=true')
+              window.location.assign(appPath('/sign-in?deleted=true'))
             }
           }
         }

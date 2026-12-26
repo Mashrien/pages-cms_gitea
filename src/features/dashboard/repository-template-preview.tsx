@@ -1,3 +1,4 @@
+import { appPath } from '#/lib/app-path'
 import { Trans } from '@lingui/react/macro'
 import { HugeiconsIcon } from '@hugeicons/react'
 import ArrowRight from '@hugeicons/core-free-icons/ArrowRight02Icon'
@@ -100,7 +101,7 @@ export function TemplateLogo({
       {framework === 'astro' ? (
         <img
           alt=""
-          src="/images/templates/astro-dark.svg"
+          src={appPath('/images/templates/astro-dark.svg')}
           className={cn(
             'hidden size-7 shrink-0 object-contain dark:block',
             className,
